@@ -1,0 +1,9 @@
+{
+  "name": "smart-parking-4-slot-iot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Smart Parking 4 Slot (ESP32 + HC-SR04) with Vercel Serverless Functions & PostgreSQL",
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

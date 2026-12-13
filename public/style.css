@@ -1,0 +1,540 @@
+:root {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --brand: #1d4ed8;
+  --brand-dark: #1e40af;
+  --ok: #15803d;
+  --ok-bg: #dcfce7;
+  --bad: #b91c1c;
+  --bad-bg: #fee2e2;
+  --asphalt: #1e293b;
+  --asphalt-slot: #334155;
+  --radius: 14px;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 18px;
+  line-height: 1.5;
+}
+
+.app-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.topbar,
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--brand);
+  background: #eff6ff;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.brand h1 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brand p {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.topbar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+
+.chip-ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.chip-bad,
+.chip-peak {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+
+.chip-neutral {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.sync-time {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.kpi-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpi-title {
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.kpi-num {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.kpi-empty .kpi-num {
+  color: var(--ok);
+}
+
+.kpi-occupied .kpi-num {
+  color: var(--bad);
+}
+
+.kpi-card small {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.meter {
+  margin-top: 8px;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  background: var(--ok);
+  transition: width 0.25s ease;
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.card-head h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.card-sub {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+
+.dot.green {
+  background: #22c55e;
+}
+
+.dot.red {
+  background: #ef4444;
+}
+
+/* Denah Parkiran */
+.lot-diagram {
+  background: var(--asphalt);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid var(--asphalt);
+}
+
+.lane {
+  color: #f8fafc;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.lane-main {
+  justify-content: center;
+  border-top: 2px dashed rgba(255, 255, 255, 0.35);
+  letter-spacing: 0.5px;
+}
+
+.arrow-badge {
+  background: rgba(255, 255, 255, 0.14);
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+
+.lot-slots {
+  background: var(--asphalt-slot);
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.lot-box {
+  border-radius: 10px;
+  padding: 18px 10px;
+  text-align: center;
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.lot-box.is-empty {
+  background: #16a34a;
+}
+
+.lot-box.is-occupied {
+  background: #dc2626;
+}
+
+.lot-code {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.lot-status {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.lot-dist {
+  display: block;
+  font-size: 0.76rem;
+  opacity: 0.92;
+  margin-top: 4px;
+}
+
+/* Grafik Jam Ramai */
+.peak-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.select-input,
+.threshold-box input {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 0.86rem;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.threshold-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+
+.threshold-box input {
+  width: 78px;
+}
+
+.peak-chart {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  align-items: end;
+  gap: 5px;
+  height: 175px;
+  padding: 14px 8px 8px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+.peak-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  min-width: 28px;
+  gap: 4px;
+}
+
+.peak-val {
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.peak-bar {
+  width: 100%;
+  max-width: 18px;
+  border-radius: 5px 5px 0 0;
+  background: #3b82f6;
+  transition: height 0.25s ease;
+}
+
+.peak-bar.is-peak {
+  background: #dc2626;
+}
+
+.peak-lbl {
+  font-size: 0.65rem;
+  color: var(--muted);
+}
+
+/* Kartu Detail Slot */
+.slot-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.slot-card {
+  border: 1px solid var(--line);
+  border-top: 5px solid #16a34a;
+  border-radius: 12px;
+  padding: 15px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.slot-card.is-occupied {
+  border-top-color: #dc2626;
+}
+
+.slot-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.slot-card-head strong {
+  font-size: 1.1rem;
+}
+
+.pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.pill-empty {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.pill-occupied {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+
+.slot-row {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.slot-row span {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Bawah: Riwayat & Simulasi */
+.split-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 16px;
+}
+
+.history-list {
+  list-style: none;
+  max-height: 250px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-item {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--brand);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 0.83rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.history-item time {
+  color: var(--muted);
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.sim-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sim-box {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #f8fafc;
+}
+
+.sim-box label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.sim-box input[type="range"] {
+  width: 100%;
+  cursor: pointer;
+}
+
+.sim-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 13px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--brand-dark);
+}
+
+.btn-dark {
+  background: #1e293b;
+  color: #ffffff;
+}
+
+.btn-ghost {
+  background: #ffffff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 960px) {
+  .kpi-grid,
+  .slot-cards,
+  .lot-slots {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .split-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .kpi-grid,
+  .slot-cards,
+  .lot-slots,
+  .sim-grid {
+    grid-template-columns: 1fr;
+  }
+}

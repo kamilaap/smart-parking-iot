@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Parking 4 Slot — Dashboard IoT</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-tag">IoT Smart Parking • 4 Slot</span>
+        <h1>Smart Parking Monitoring &amp; Peak Hours</h1>
+        <p>ESP32 DevKit V1 • 4× HC-SR04 • LED Indikator • LCD 16x2 I2C</p>
+      </div>
+
+      <div class="topbar-meta">
+        <span id="espBadge" class="chip chip-ok">ESP32: Terhubung</span>
+        <span id="sysBadge" class="chip chip-neutral">Sistem: Aktif</span>
+        <span id="lastSyncText" class="sync-time">Sinkron: -</span>
+      </div>
+    </header>
+
+    <!-- 4 KARTU RINGKASAN -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-title">Total Slot</span>
+        <strong id="kpiTotal" class="kpi-num">4</strong>
+        <small>Slot berjajar P1 – P4</small>
+      </div>
+
+      <div class="kpi-card kpi-empty">
+        <span class="kpi-title">Slot Kosong</span>
+        <strong id="kpiEmpty" class="kpi-num">4</strong>
+        <small>Jarak &gt; <span class="th-val">15</span> cm</small>
+      </div>
+
+      <div class="kpi-card kpi-occupied">
+        <span class="kpi-title">Slot Terisi</span>
+        <strong id="kpiOccupied" class="kpi-num">0</strong>
+        <small>Jarak &le; <span class="th-val">15</span> cm</small>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-title">Ketersediaan</span>
+        <strong id="kpiPercent" class="kpi-num">100%</strong>
+        <div class="meter">
+          <div id="kpiMeterFill" class="meter-fill" style="width: 100%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISUALISASI DENAH PARKIRAN -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Denah Visual Parkiran (P1 – P4)</h2>
+          <p class="card-sub">Warna mengikuti status real-time dari sensor ultrasonik tiap slot</p>
+        </div>
+        <div class="legend">
+          <span><i class="dot green"></i> Kosong</span>
+          <span><i class="dot red"></i> Terisi</span>
+        </div>
+      </div>
+
+      <div class="lot-diagram">
+        <div class="lane lane-entry">
+          <span class="arrow-badge">MASUK &rarr;</span>
+          <span class="lane-title">BARISAN SLOT P1 – P4</span>
+          <span class="arrow-badge exit">&rarr; KELUAR</span>
+        </div>
+
+        <div id="lotSlotsGrid" class="lot-slots"></div>
+
+        <div class="lane lane-main">
+          <span>JALAN UTAMA / AREA MANUVER KENDARAAN</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALISIS JAM RAMAI -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Analisis Jam Ramai Parkiran</h2>
+          <p class="card-sub">Frekuensi kendaraan masuk (status berubah menjadi TERISI) per jam</p>
+        </div>
+
+        <div class="peak-controls">
+          <span id="peakSummaryBadge" class="chip chip-peak">Jam Puncak: -</span>
+          <select id="peakRangeSelect" class="select-input" aria-label="Rentang waktu analisis">
+            <option value="today">Hari Ini</option>
+            <option value="7days">7 Hari Terakhir</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="peakChart" class="peak-chart"></div>
+    </section>
+
+    <!-- MONITORING 4 SLOT -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Monitoring Detail Slot</h2>
+          <p class="card-sub">Jarak pembacaan ultrasonik, status slot, dan waktu pembaruan terakhir</p>
+        </div>
+
+        <div class="threshold-box">
+          <label for="thresholdInput">Threshold (cm):</label>
+          <input id="thresholdInput" type="number" min="1" max="200" step="0.5" value="15" />
+          <button id="saveThresholdBtn" class="btn btn-primary" type="button">Terapkan</button>
+        </div>
+      </div>
+
+      <div id="slotCardsGrid" class="slot-cards"></div>
+    </section>
+
+    <!-- RIWAYAT & SIMULASI -->
+    <section class="split-grid">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Riwayat Perubahan Status</h2>
+            <p class="card-sub">Log aktivitas masuk, keluar, dan perubahan jarak</p>
+          </div>
+          <button id="clearLogBtn" class="btn btn-ghost btn-sm" type="button">Bersihkan</button>
+        </div>
+        <ul id="historyList" class="history-list"></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Simulasi &amp; Pengujian Lokal</h2>
+            <p class="card-sub">Aktif saat belum terhubung ke API PHP atau saat uji skenario</p>
+          </div>
+          <span id="modeBadge" class="chip chip-neutral">Mode: Simulasi</span>
+        </div>
+
+        <div id="simSliders" class="sim-grid"></div>
+
+        <div class="sim-footer">
+          <button id="simDisconnectBtn" class="btn btn-dark" type="button">Simulasi ESP32 Terputus</button>
+          <button id="simEmptyAllBtn" class="btn btn-ghost" type="button">Set Semua Kosong</button>
+          <button id="simFullAllBtn" class="btn btn-ghost" type="button">Set Semua Terisi</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
