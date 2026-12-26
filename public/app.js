@@ -1,15 +1,20 @@
 const USE_BACKEND_API = true;
+const USE_MQTT = true;
+const MQTT_WS_URL = "wss://broker.emqx.io:8084/mqtt";
+const MQTT_TOPIC = "siparkir/kelompok4/status";
+
 const API_BASE = "/api";
-const POLL_MS = 2000;
+const POLL_MS = 10000; // Diperpanjang ke 10 detik agar tidak memicu DDoS Mitigation Vercel
 
 let thresholdCm = 15.0;
-let espOnline = true;
+let espOnline = false;
+let lastMqttMs = 0;
 let peakRange = "today";
 
 let slotsData = [
   { slot_code: "P1", slot_name: "Slot Parkir 1", distance_cm: 24.0, status: "KOSONG", updated_at: nowStr() },
   { slot_code: "P2", slot_name: "Slot Parkir 2", distance_cm: 23.5, status: "KOSONG", updated_at: nowStr() },
-  { slot_code: "P3", slot_code: "Slot Parkir 3", distance_cm: 24.2, status: "KOSONG", updated_at: nowStr() },
+  { slot_code: "P3", slot_name: "Slot Parkir 3", distance_cm: 24.2, status: "KOSONG", updated_at: nowStr() },
   { slot_code: "P4", slot_name: "Slot Parkir 4", distance_cm: 22.8, status: "KOSONG", updated_at: nowStr() },
 ];
 
@@ -17,7 +22,6 @@ let logsData = [
   { text: "Dashboard Smart Parking 4 Slot siap digunakan", time: nowStr() },
 ];
 
-// Data jam 00:00 - 23:00 untuk simulasi lokal (otomatis diganti data DB saat USE_BACKEND_API = true)
 let localHourly = Array.from({ length: 24 }, (_, h) => ({
   hour: h,
   label: `${String(h).padStart(2, "0")}:00`,
@@ -65,7 +69,7 @@ function renderTopAndKpi() {
     sysBadge.className = "chip chip-bad";
   }
 
-  modeBadge.textContent = USE_BACKEND_API ? "Mode: API Database" : "Mode: Simulasi";
+  modeBadge.textContent = USE_MQTT ? "Mode: MQTT Real-time" : (USE_BACKEND_API ? "Mode: API Database" : "Mode: Simulasi");
   document.getElementById("lastSyncText").textContent = `Sinkron: ${nowStr()}`;
 
   const total = slotsData.length;
@@ -222,6 +226,46 @@ function renderAll() {
   }
 }
 
+// ===== KONEKSI REAL-TIME MQTT (BEBAS BLOKIR 403 VERCEL) =====
+function initMQTT() {
+  if (!USE_MQTT || typeof mqtt === "undefined") return;
+
+  const client = mqtt.connect(MQTT_WS_URL);
+
+  client.on("connect", () => {
+    client.subscribe(MQTT_TOPIC);
+    pushLog("Terhubung ke MQTT broker.emqx.io");
+  });
+
+  client.on("message", (topic, message) => {
+    try {
+      const data = JSON.parse(message.toString());
+      const code = data.slot_code || data.slot;
+      const dist = Number(data.distance_cm);
+      if (!code) return;
+
+      lastMqttMs = Date.now();
+      espOnline = true;
+
+      const slot = slotsData.find((s) => s.slot_code === code);
+      if (slot) {
+        const prev = slot.status;
+        slot.distance_cm = Number.isFinite(dist) ? Number(dist.toFixed(1)) : slot.distance_cm;
+        slot.status = data.status || classifyDistance(slot.distance_cm);
+        slot.updated_at = nowStr();
+
+        if (prev !== slot.status) {
+          pushLog(`[MQTT] ${slot.slot_code}: ${prev} → ${slot.status} (${slot.distance_cm} cm)`);
+          if (slot.status === "TERISI") {
+            recordLocalEntry();
+          }
+        }
+      }
+      renderAll();
+    } catch (_) {}
+  });
+}
+
 async function pollBackend() {
   if (!USE_BACKEND_API) return;
   try {
@@ -232,7 +276,10 @@ async function pollBackend() {
     ]);
 
     const slotsJson = await slotsRes.json();
-    if (slotsJson.success && Array.isArray(slotsJson.slots)) {
+    const mqttFresh = USE_MQTT && (Date.now() - lastMqttMs < 20000);
+
+    // Jika MQTT sedang aktif & fresh, jangan timpa data live dengan data lama dari DB
+    if (!mqttFresh && slotsJson.success && Array.isArray(slotsJson.slots)) {
       slotsData = slotsJson.slots;
       espOnline = Boolean(slotsJson.esp32_online);
       if (typeof slotsJson.threshold_cm === "number") {
@@ -242,7 +289,7 @@ async function pollBackend() {
     }
 
     const histJson = await histRes.json();
-    if (histJson.success && Array.isArray(histJson.history)) {
+    if (!mqttFresh && histJson.success && Array.isArray(histJson.history)) {
       logsData = histJson.history.map((h) => ({
         text: `${h.slot_code}: ${h.previous_status ?? "-"} → ${h.current_status} (${h.distance_cm ?? "-"} cm)`,
         time: h.created_at,
@@ -257,8 +304,10 @@ async function pollBackend() {
 
     renderAll();
   } catch (_) {
-    espOnline = false;
-    renderTopAndKpi();
+    if (!USE_MQTT || (Date.now() - lastMqttMs >= 20000)) {
+      espOnline = false;
+      renderTopAndKpi();
+    }
   }
 }
 
@@ -306,6 +355,7 @@ document.getElementById("simFullAllBtn").addEventListener("click", () => {
 initSimControls();
 renderLogs();
 renderAll();
+initMQTT();
 
 if (USE_BACKEND_API) {
   pollBackend();
